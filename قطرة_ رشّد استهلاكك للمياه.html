@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>قطرة: رشّد استهلاكك للمياه</title>
+<meta name="claude:search" content="موقع عربي متحرك لترشيد استهلاك المياه. فيه حاسبة استهلاك يومي بخزان متحرك، وتجربة حنفية بتنقّط، ونصايح للتوفير. Water saving awareness website.">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e9f7f8;--ink:#06324a;--card:#fff;--water:#0a9ec2;--deep:#045a80;--sun:#ffc43d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#041c2b;--ink:#e3f6fa;--card:#0a2d42;--deep:#7fd8ee}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#041c2b;--ink:#e3f6fa;--card:#0a2d42;--deep:#7fd8ee}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:17px/1.8 Cairo,Tahoma,sans-serif}
+h1,h2,.big{font-family:Lalezar,Cairo,sans-serif;font-weight:400;line-height:1.3}
+h1{font-size:clamp(2.6rem,11vw,5.5rem)}h2{font-size:2.2rem;color:var(--deep)}
+.hero{position:relative;min-height:88vh;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding:48px 20px}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.hero>div{position:relative;pointer-events:none;max-width:700px}
+.hero a{pointer-events:auto;display:inline-block;margin-top:14px;background:var(--sun);color:#06324a;font-weight:700;padding:10px 28px;border-radius:40px;text-decoration:none}
+section{max-width:720px;margin:auto;padding:56px 20px}
+.box{background:var(--card);border-radius:24px;padding:22px;margin-top:18px}
+label{display:block;margin-bottom:14px;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--water)}
+.tank{position:relative;height:220px;border:4px solid var(--water);border-top:0;border-radius:0 0 30px 30px;overflow:hidden}
+.fill{position:absolute;bottom:0;left:0;right:0;height:30%;background:var(--water);transition:height .8s cubic-bezier(.3,1.5,.5,1)}
+.fill::before{content:"";position:absolute;top:-14px;left:0;width:200%;height:15px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 15' preserveAspectRatio='none'%3E%3Cpath d='M0 8Q25-4 50 8T100 8V15H0z' fill='%230a9ec2'/%3E%3C/svg%3E") 0/25% 100%;animation:wave 3s linear infinite}
+@keyframes wave{to{transform:translateX(-50%)}}
+.big{font-size:3.4rem;color:var(--deep);text-align:center}
+.tap{position:relative;height:200px;width:160px;margin:auto}
+.tap svg{fill:var(--deep)}
+.drop{position:absolute;left:30px;top:66px;width:16px;height:16px;background:var(--water);border-radius:0 50% 50% 50%;rotate:45deg;animation:fall 1s cubic-bezier(.6,0,1,1) infinite}
+@keyframes fall{0%{scale:.2;translate:0}40%{scale:1;translate:0}100%{translate:0 115px}}
+button{font:700 1rem Cairo,sans-serif;background:var(--water);color:#032435;border:0;border-radius:40px;padding:10px 24px;cursor:pointer}
+.tips button{display:block;width:100%;text-align:right;background:var(--card);color:var(--ink);border-radius:18px;margin-top:12px;border:2px solid transparent;transition:.3s}
+.tips button[aria-pressed=true]{background:var(--water);color:#032435;translate:-8px 0}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+footer{text-align:center;padding:30px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+<canvas id="c" aria-hidden="true"></canvas>
+<div><h1>كل نقطة بتفرق</h1><p>المسّ المياه وشوفها بتتحرك، وبعدين اعرف إنت بتستهلك قد إيه.</p><a href="#calc">احسب استهلاكك</a></div>
+</header>
+
+<section id="calc">
+<h2>حاسبة استهلاكك اليومي</h2>
+<div class="box">
+<label>دقايق الدش: <output></output><input type="range" min="0" max="40" value="10" data-l="10"></label>
+<label>دقايق الحنفية مفتوحة: <output></output><input type="range" min="0" max="40" value="8" data-l="8"></label>
+<label>مرات السيفون: <output></output><input type="range" min="0" max="15" value="5" data-l="9"></label>
+<div class="tank"><div class="fill" id="fill"></div></div>
+<p class="big" aria-live="polite"><span id="total">0</span> لتر</p>
+<p id="msg" style="text-align:center"></p>
+<small>أرقام تقريبية: الدش ١٠ لتر في الدقيقة، الحنفية ٨، السيفون ٩ لتر في المرة.</small>
+</div>
+</section>
+
+<section>
+<h2>الحنفية اللي بتنقّط</h2>
+<div class="box" style="text-align:center">
+<div class="tap" aria-hidden="true"><svg width="160" height="70"><path d="M160 20H50Q25 20 25 45V65H50V48H160ZM90 0h40v10h-15v12h-10V10H90Z"/></svg><i class="drop"></i></div>
+<p>من ساعة ما فتحت الصفحة ضاع حوالي</p>
+<p class="big"><span id="leak">0</span> مللي</p>
+<p>لو نقطة كل ثانية فضلت سنة، هتضيّع حوالي ١٥٠٠ لتر.</p>
+</div>
+</section>
+
+<section class="tips">
+<h2>اختار وعودك</h2>
+<p>وفّرت <b id="n">0</b> من ٥</p>
+<button aria-pressed="false">🪥 هقفل الحنفية وأنا بغسل سناني</button>
+<button aria-pressed="false">🚿 هقلّل الدش لخمس دقايق</button>
+<button aria-pressed="false">🔧 هصلّح أي تسريب على طول</button>
+<button aria-pressed="false">🧺 هشغّل الغسالة وهي مليانة</button>
+<button aria-pressed="false">🪣 هغسل العربية بجردل مش بخرطوم</button>
+</section>
+<footer>المياه أمانة، حافظ عليها 💧</footer>
+
+<script>
+const $=id=>document.getElementById(id),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R=[...document.querySelectorAll('input')];
+function calc(){let t=0;R.forEach(r=>{r.previousElementSibling.value=r.value;t+=r.value*r.dataset.l});
+$('total').textContent=t;$('fill').style.height=Math.min(92,t/5)+'%';
+$('msg').textContent=t<=120?'ممتاز، استهلاكك قليل 👏':t<=250?'كويس، وتقدر توفّر أكتر':'استهلاكك عالي، ابدأ بتقليل وقت الدش'}
+R.forEach(r=>r.oninput=calc);calc();
+const t0=Date.now();setInterval(()=>$('leak').textContent=((Date.now()-t0)/1000*.05).toFixed(1),500);
+const B=[...document.querySelectorAll('.tips button')];
+B.forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');$('n').textContent='٠١٢٣٤٥'[B.filter(x=>x.ariaPressed==='true').length]});
+const c=$('c'),x=c.getContext('2d');let W,H,rip=[],T=0;
+function size(){W=c.width=c.clientWidth;H=c.height=c.clientHeight;if(calm)draw()}
+function draw(){x.clearRect(0,0,W,H);T+=.02;
+['#0a9ec255','#0a9ec299','#045a80'].forEach((col,i)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,H);
+for(let p=0;p<=W+8;p+=8){let y=H*(.62+i*.08)+Math.sin(p/90+T*(i+1))*14;
+rip.forEach(r=>{const d=Math.abs(p-r.x);if(d<r.a*4)y+=Math.sin(d/18-r.a/6)*22*Math.max(0,1-r.a/90)});x.lineTo(p,y)}
+x.lineTo(W,H);x.fill()});
+x.strokeStyle='#0a9ec2';x.lineWidth=2;rip=rip.filter(r=>r.a++<90);
+rip.forEach(r=>{x.globalAlpha=1-r.a/90;x.beginPath();x.arc(r.x,r.y,r.a*1.6,0,7);x.stroke();x.globalAlpha=1});
+if(!calm)requestAnimationFrame(draw)}
+let last=0;const add=e=>{if(calm||Date.now()-last<120)return;last=Date.now();const b=c.getBoundingClientRect();rip.push({x:e.clientX-b.left,y:e.clientY-b.top,a:0})};
+c.onpointerdown=c.onpointermove=add;
+setInterval(()=>{if(!calm&&rip.length<2)rip.push({x:Math.random()*W,y:H*.75,a:0})},1400);
+addEventListener('resize',size);size();if(!calm)draw();
+</script>
+</body>
+</html>
